@@ -3,12 +3,12 @@ import { browser } from "$app/environment";
 const KEY = "sqlpg:theme";
 
 function createThemeStore() {
-    let _theme = $state<"dark" | "light">("dark");
+    let _theme = $state<"dark" | "light">("light");
 
     function init() {
         if (!browser) return;
         const saved = localStorage.getItem(KEY) as "dark" | "light" | null;
-        _theme = saved ?? "dark";
+        _theme = saved ?? "light";
         document.documentElement.dataset.theme = _theme;
     }
 
