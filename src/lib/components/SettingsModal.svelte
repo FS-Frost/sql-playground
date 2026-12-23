@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "$lib/components/ui/Icon.svelte";
   import { uiSettings } from "$lib/stores/ui-settings.svelte";
   import { themeStore } from "$lib/stores/theme.svelte";
 
@@ -36,7 +37,7 @@
 <div class="modal" role="dialog" aria-modal="true">
   <div class="modal__header">
     <h2>Ajustes</h2>
-    <button class="btn-ghost" onclick={onclose} aria-label="Cerrar">×</button>
+    <button class="icon-btn" onclick={onclose} title="Cerrar" aria-label="Cerrar"><Icon name="x" /></button>
   </div>
 
   <div class="modal__body">
@@ -151,7 +152,6 @@
     border-bottom: 1px solid var(--border);
   }
   .modal__header h2 { font-size: 15px; color: var(--text-heading); }
-  .modal__header .btn-ghost { font-size: 20px; line-height: 1; padding: 0 6px; }
 
   .modal__body { display: flex; min-height: 280px; }
   .settings-nav {

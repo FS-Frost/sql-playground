@@ -8,6 +8,15 @@
 </script>
 
 <script lang="ts">
+  import Icon from "./Icon.svelte";
+  import type { IconName } from "./icons";
+
+  const ICONS: Partial<Record<ToastType, IconName>> = {
+    success: "check",
+    error: "circle-alert",
+    warning: "triangle-alert",
+  };
+
   let toasts = $state<ToastItem[]>([]);
   let counter = 0;
 
@@ -23,8 +32,9 @@
 <div class="toast-container" role="region" aria-label="Notificaciones">
   {#each toasts as toast (toast.id)}
     <div class="toast toast--{toast.type}" role="alert">
-      <span>{toast.message}</span>
-      <button class="toast__close btn-ghost" onclick={() => (toasts = toasts.filter((t) => t.id !== toast.id))} aria-label="Cerrar">×</button>
+      {#if ICONS[toast.type]}<span class="toast__icon"><Icon name={ICONS[toast.type]!} /></span>{/if}
+      <span class="toast__text">{toast.message}</span>
+      <button class="icon-btn icon-btn--sm" title="Cerrar" onclick={() => (toasts = toasts.filter((t) => t.id !== toast.id))} aria-label="Cerrar"><Icon name="x" size={14} /></button>
     </div>
   {/each}
 </div>
@@ -44,28 +54,20 @@
   .toast {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     padding: 10px 14px;
     border-radius: var(--radius);
-    border-left: 3px solid;
-    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
     box-shadow: var(--shadow);
     animation: slide-in 0.2s ease;
     font-size: 13px;
   }
 
-  .toast--success { border-color: var(--success); }
-  .toast--error   { border-color: var(--error); }
-  .toast--warning { border-color: var(--warning); }
-  .toast--info    { border-color: var(--accent); }
-
-  .toast__close {
-    padding: 0 4px;
-    font-size: 16px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
+  .toast__icon { color: var(--text-muted); }
+  .toast__text { flex: 1; }
+  .toast--error .toast__icon { color: var(--error); }
+  .toast--warning .toast__icon { color: var(--warning); }
 
   @keyframes slide-in {
     from { transform: translateX(100%); opacity: 0; }

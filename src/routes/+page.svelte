@@ -269,6 +269,7 @@
         display: flex;
         flex-direction: column;
         min-width: 0;
+        background: var(--bg-surface);
     }
     .ide__content {
         flex: 1;

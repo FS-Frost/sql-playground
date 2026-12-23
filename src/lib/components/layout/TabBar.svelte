@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tabsStore } from "$lib/stores/tabs.svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import type { IconName } from "$lib/components/ui/icons";
   import type { Tab } from "$lib/types";
 
   let {
@@ -31,10 +33,10 @@
     (e.currentTarget as HTMLInputElement).value = "";
   }
 
-  const icons: Record<string, string> = {
-    sql: "📝",
-    logs: "📄",
-    structure: "🔧",
+  // Las consultas, que son lo habitual, van sin ícono.
+  const icons: Partial<Record<Tab["type"], IconName>> = {
+    logs: "file-text",
+    structure: "wrench",
   };
 
   let editingTabId = $state<string | null>(null);
@@ -137,7 +139,7 @@
       ondragend={handleDragEnd}
       title={tab.title}
     >
-      <span class="tab__icon">{icons[tab.type] ?? "📄"}</span>
+      {#if icons[tab.type]}<Icon name={icons[tab.type]!} size={13} />{/if}
       <span class="tab__text">
         {#if editingTabId === tab.id}
           <input
@@ -158,28 +160,28 @@
         {/if}
       </span>
       <button
-        class="tab__close btn-ghost"
+        class="tab__close"
         onclick={(e) => { e.stopPropagation(); closeTab(tab.id); }}
         aria-label="Cerrar tab"
         title="Cerrar (Alt+W o clic central)"
-      >×</button>
+      ><Icon name="x" size={13} /></button>
     </div>
   {/each}
 
-  <button class="tab-new btn-ghost" onclick={onnewquery} title="Nueva consulta" aria-label="Nueva consulta">+</button>
+  <button class="icon-btn tab-action" onclick={onnewquery} title="Nueva consulta" aria-label="Nueva consulta"><Icon name="plus" /></button>
 
-  <button class="tab-new btn-ghost" onclick={triggerFileOpen} title="Abrir archivo .sql" aria-label="Abrir archivo .sql">📂</button>
+  <button class="icon-btn tab-action" onclick={triggerFileOpen} title="Abrir archivo .sql" aria-label="Abrir archivo .sql"><Icon name="folder-open" /></button>
 
   <input bind:this={fileInput} type="file" accept=".sql,.SQL" style="display:none" onchange={handleFileChange} />
 
   <div class="history-wrap" bind:this={historyWrap}>
     <button
-      class="tab-new btn-ghost"
+      class="icon-btn tab-action"
       onclick={(e) => { e.stopPropagation(); showHistory = !showHistory; }}
       disabled={closedHistory.length === 0}
       title="Pestañas cerradas recientemente (Ctrl+Shift+T restaura la última)"
       aria-label="Historial de pestañas cerradas"
-    >🕘</button>
+    ><Icon name="archive-restore" /></button>
 
     {#if showHistory}
       <div class="history-menu" role="menu">
@@ -192,7 +194,7 @@
         {:else}
           {#each closedHistory as entry (entry.tab.id + ":" + entry.closedAt)}
             <button class="history-item" role="menuitem" onclick={() => restoreFromHistory(entry.tab.id)}>
-              <span class="history-icon">{icons[entry.tab.type] ?? "📄"}</span>
+              {#if icons[entry.tab.type]}<Icon name={icons[entry.tab.type]!} size={13} />{/if}
               <span class="history-text">
                 <span class="history-title truncate">{entry.tab.title}</span>
               </span>
@@ -208,8 +210,8 @@
 <style>
   .tabbar {
     height: var(--tabbar-height);
-    background: var(--bg-base);
-    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: stretch;
     overflow-x: auto;
@@ -223,8 +225,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 12px;
-    border-right: 1px solid var(--border);
+    padding: 0 10px 0 12px;
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -236,15 +238,13 @@
     position: relative;
     user-select: none;
   }
-  .tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .tab:hover { color: var(--text-primary); }
   .tab--drag-over { border-left: 2px solid var(--accent); }
   .tab--active {
-    background: var(--bg-surface);
     color: var(--text-primary);
-    border-bottom: 2px solid var(--accent);
+    border-bottom-color: var(--accent);
   }
 
-  .tab__icon { font-size: 12px; flex-shrink: 0; }
   .tab__text {
     flex: 1;
     min-width: 0;
@@ -261,7 +261,7 @@
     background: var(--bg-active);
     color: var(--text-primary);
     border: 1px solid var(--accent);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     padding: 0 4px;
     width: 100%;
     height: 20px;
@@ -269,12 +269,9 @@
   }
 
   .tab__close {
-    padding: 0 2px;
-    font-size: 15px;
+    padding: 2px;
     color: var(--text-muted);
     flex-shrink: 0;
-    line-height: 1;
-    border-radius: 3px;
     opacity: 0;
     transition: opacity 0.1s;
   }
@@ -282,21 +279,10 @@
   .tab--active .tab__close { opacity: 1; }
   .tab__close:hover { background: var(--bg-active); color: var(--text-primary); }
 
-  .tab-new {
-    padding: 0 12px;
-    font-size: 18px;
-    color: var(--text-muted);
-    border-right: 1px solid var(--border);
-    height: 100%;
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    line-height: 1;
-  }
-  .tab-new:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
-  .tab-new:disabled { opacity: 0.3; cursor: not-allowed; }
+  .tab-action { align-self: center; margin-left: 4px; }
+  .tab-action:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  .history-wrap { display: flex; align-items: stretch; flex-shrink: 0; }
+  .history-wrap { display: flex; flex-shrink: 0; }
 
   .history-menu {
     position: fixed;
@@ -309,7 +295,7 @@
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-lg);
     padding: 4px;
   }
   .history-header {
@@ -318,16 +304,12 @@
     justify-content: space-between;
     padding: 4px 8px;
     font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--text-muted);
   }
   .history-clear {
     font-size: 11px;
     padding: 2px 6px;
-    border-radius: 3px;
-    text-transform: none;
-    letter-spacing: 0;
+    border-radius: var(--radius-sm);
   }
   .history-clear:hover { background: var(--bg-active); color: var(--text-primary); }
   .history-empty { padding: 12px 8px; font-size: 12px; color: var(--text-muted); text-align: center; }
@@ -346,7 +328,6 @@
     font-size: 12px;
   }
   .history-item:hover { background: var(--bg-hover); color: var(--text-primary); }
-  .history-icon { flex-shrink: 0; font-size: 13px; }
   .history-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .history-title { font-size: 12px; }
   .history-time { flex-shrink: 0; font-size: 10px; color: var(--text-muted); white-space: nowrap; }

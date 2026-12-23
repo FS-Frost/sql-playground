@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
 
   let {
     title,
@@ -28,7 +29,7 @@
 <div class="modal" role="dialog" aria-modal="true" aria-label={title} style:width>
   <header>
     <h2>{title}</h2>
-    <button class="btn-ghost close" onclick={onclose} aria-label="Cerrar">×</button>
+    <button class="icon-btn" onclick={onclose} title="Cerrar" aria-label="Cerrar"><Icon name="x" /></button>
   </header>
   <div class="body">{@render children()}</div>
   {#if footer}
@@ -61,7 +62,6 @@
     border-bottom: 1px solid var(--border);
   }
   h2 { font-size: 15px; color: var(--text-heading); }
-  .close { font-size: 20px; line-height: 1; padding: 0 6px; }
   .body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px; }
   footer {
     display: flex;

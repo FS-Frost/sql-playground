@@ -8,6 +8,7 @@
   import { logsStore } from "$lib/stores/logs.svelte";
   import { uiSettings } from "$lib/stores/ui-settings.svelte";
   import { getStoredNumber, setString } from "$lib/storage";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import MonacoEditor from "./MonacoEditor.svelte";
   import ResultTabs from "./ResultTabs.svelte";
 
@@ -119,9 +120,9 @@
 
 <div class="editor-tab">
   <div class="editor-toolbar">
-    <button class="btn-primary btn-sm" onclick={runAll} title="Ejecutar (Ctrl+Enter)">▶ Ejecutar</button>
+    <button class="btn-primary btn-sm with-icon" onclick={runAll} title="Ejecutar (Ctrl+Enter)"><Icon name="play" size={12} />Ejecutar</button>
     <button class="btn-ghost btn-sm" onclick={format} title="Formatear (Ctrl+Shift+F)">Formatear</button>
-    <button class="btn-ghost btn-sm" onclick={save} title="Guardar consulta (Ctrl+S)">💾 Guardar</button>
+    <button class="btn-ghost btn-sm" onclick={save} title="Guardar consulta (Ctrl+S)">Guardar</button>
   </div>
 
   <div class="editor-pane">
@@ -141,7 +142,7 @@
 
   <div class="result-pane" style="height: {resultHeight}px">
     {#if error}
-      <div class="tab-error">✗ {error}</div>
+      <div class="tab-error with-icon" role="alert"><Icon name="circle-alert" size={14} />{error}</div>
     {/if}
     <ResultTabs {results} />
   </div>
@@ -161,7 +162,6 @@
     gap: 6px;
     padding: 6px 10px;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
   .btn-sm { padding: 4px 12px; font-size: 12px; }
@@ -176,7 +176,7 @@
     height: 6px;
     cursor: row-resize;
     background: var(--bg-surface);
-    border-top: 1px solid var(--border-strong);
+    border-top: 1px solid var(--border);
     flex-shrink: 0;
   }
   .result-resize-handle:hover { background: var(--accent-dim); }
@@ -190,6 +190,7 @@
   }
 
   .tab-error {
+    display: flex;
     padding: 8px 12px;
     background: var(--error-dim);
     color: var(--error);

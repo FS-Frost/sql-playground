@@ -1,6 +1,7 @@
 <script lang="ts">
   import { schemaStore } from "$lib/stores/schema.svelte";
   import { uiSettings } from "$lib/stores/ui-settings.svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import ContextMenu from "$lib/components/ui/ContextMenu.svelte";
   import { getStoredNumber, setString } from "$lib/storage";
 
@@ -69,16 +70,16 @@
 
 {#if collapsed}
   <div class="sidebar-rail">
-    <button class="rail-btn btn-ghost" title="Mostrar esquema (Ctrl+B)" onclick={() => (collapsed = false)}>▸</button>
+    <button class="icon-btn icon-btn--sm" title="Mostrar esquema (Ctrl+B)" aria-label="Mostrar esquema" onclick={() => (collapsed = false)}><Icon name="chevron-right" /></button>
   </div>
 {:else}
   <aside class="sidebar" style="width: {width}px">
     <div class="sidebar__header">
-      <span class="sidebar__title">ESQUEMA</span>
+      <span class="sidebar__title">Esquema</span>
       <div class="flex gap-1">
-        <button class="btn-ghost icon-btn" title="Nueva tabla" aria-label="Nueva tabla" onclick={onnewtable}>＋</button>
-        <button class="btn-ghost icon-btn" title="Refrescar" onclick={() => schemaStore.refresh()}>⟳</button>
-        <button class="btn-ghost icon-btn" title="Ocultar (Ctrl+B)" onclick={() => (collapsed = true)}>◂</button>
+        <button class="icon-btn icon-btn--sm" title="Nueva tabla" aria-label="Nueva tabla" onclick={onnewtable}><Icon name="plus" size={14} /></button>
+        <button class="icon-btn icon-btn--sm" title="Refrescar" aria-label="Refrescar" onclick={() => schemaStore.refresh()}><Icon name="refresh-cw" size={14} /></button>
+        <button class="icon-btn icon-btn--sm" title="Ocultar (Ctrl+B)" aria-label="Ocultar esquema" onclick={() => (collapsed = true)}><Icon name="chevron-left" size={14} /></button>
       </div>
     </div>
 
@@ -95,21 +96,21 @@
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="tree-table" oncontextmenu={(e) => openMenu(e, table.name)}>
-            <button class="tree-caret btn-ghost" onclick={() => toggleTable(table.name)} aria-label="Expandir">
-              {expanded.has(table.name) ? "▾" : "▸"}
+            <button class="tree-caret" onclick={() => toggleTable(table.name)} title="Ver columnas" aria-label="Ver columnas" aria-expanded={expanded.has(table.name)}>
+              <Icon name={expanded.has(table.name) ? "chevron-down" : "chevron-right"} size={14} />
             </button>
             <button class="tree-table-name" ondblclick={() => selectTable(table.name)} onclick={() => toggleTable(table.name)} title="Doble clic: SELECT *">
-              <span class="tree-icon">🗂️</span>
               <span class="truncate">{table.name}</span>
             </button>
-            <button class="tree-run btn-ghost" title="Editar estructura" aria-label="Editar estructura" onclick={() => onstructure(table.name)}>🔧</button>
-            <button class="tree-run btn-ghost" title="SELECT * FROM {table.name}" onclick={() => selectTable(table.name)}>▷</button>
+            <button class="icon-btn icon-btn--sm tree-run" title="Editar estructura" aria-label="Editar estructura" onclick={() => onstructure(table.name)}><Icon name="wrench" size={14} /></button>
+            <button class="icon-btn icon-btn--sm tree-run" title="SELECT * FROM {table.name}" aria-label="Consultar" onclick={() => selectTable(table.name)}><Icon name="play" size={13} /></button>
           </div>
           {#if expanded.has(table.name)}
             <div class="tree-columns">
               {#each table.columns as col (col.name)}
                 <div class="tree-col" title="{col.type}{col.pk ? ' · PK' : ''}{col.notnull ? ' · NOT NULL' : ''}">
-                  <span class="col-name truncate">{col.pk ? "🔑 " : ""}{col.name}</span>
+                  <span class="col-name truncate">{col.name}</span>
+                  {#if col.pk}<span class="col-pk"><Icon name="key-round" size={11} /></span>{/if}
                   <span class="col-type">{col.type}</span>
                 </div>
               {/each}
@@ -147,7 +148,7 @@
     position: relative;
     height: 100%;
     background: var(--bg-surface);
-    border-right: 1px solid var(--border-strong);
+    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -157,28 +158,24 @@
     width: 28px;
     height: 100%;
     background: var(--bg-surface);
-    border-right: 1px solid var(--border-strong);
+    border-right: 1px solid var(--border);
     display: flex;
     justify-content: center;
     padding-top: 8px;
     flex-shrink: 0;
   }
-  .rail-btn { font-size: 14px; color: var(--text-muted); }
 
   .sidebar__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
+    padding: 8px 8px 0 12px;
   }
   .sidebar__title {
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
   }
-  .icon-btn { font-size: 13px; padding: 2px 6px; color: var(--text-muted); }
-  .icon-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
 
   .sidebar__search { padding: 8px 10px; }
   .sidebar__search input { width: 100%; }
@@ -193,20 +190,18 @@
     border-radius: var(--radius-sm);
   }
   .tree-table:hover { background: var(--bg-hover); }
-  .tree-caret { padding: 2px 4px; color: var(--text-muted); font-size: 10px; }
+  .tree-caret { padding: 4px 2px 4px 4px; color: var(--text-muted); }
   .tree-table-name {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 4px;
+    padding: 4px 2px;
     color: var(--text-primary);
     text-align: left;
     font-size: 12px;
     min-width: 0;
   }
-  .tree-icon { flex-shrink: 0; }
-  .tree-run { opacity: 0; padding: 2px 6px; color: var(--accent); font-size: 11px; }
+  .tree-run { opacity: 0; }
   .tree-table:hover .tree-run, .tree-run:focus-visible { opacity: 1; }
 
   .tree-columns { padding: 2px 0 4px 22px; }
@@ -220,6 +215,7 @@
     font-family: var(--font-mono);
   }
   .col-name { color: var(--text-secondary); min-width: 0; }
+  .col-pk { margin-right: auto; color: var(--text-muted); }
   .col-type { color: var(--text-muted); font-size: 10px; flex-shrink: 0; }
 
   .sidebar__resize {

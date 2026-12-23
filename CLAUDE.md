@@ -33,6 +33,9 @@ Cada push a `main` despliega (`.github/workflows/main.yml`).
 - La app siempre debe mostrar un enlace visible al repo (https://github.com/FS-Frost/sql-playground). Va en la toolbar; no quitarlo en rediseños.
 - Textos de la interfaz en español.
 - Colores, bordes y radios mediante las variables CSS de `src/routes/styles.css`, compatibles con tema claro y oscuro.
+- Interfaz minimalista:
+  - Íconos de línea de Lucide, del color del texto; el logo de GitHub es la única excepción. No usar emojis ni glifos de texto como íconos.
+  - El azul (`--accent`) se reserva para la acción principal, lo activo y el foco; el rojo, para errores y acciones destructivas. El resto, en grises.
 - La app se sirve bajo `/sql-playground/`: usar rutas relativas para los archivos de `static/`.
 - La base vive solo en memoria y se vuelve a sembrar en cada recarga; no persistirla sin acordarlo antes.
 - Todo cambio de estructura hecho desde la interfaz muestra el SQL antes de aplicarse y corre en una transacción: se aplica completo o nada.

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
+  import type { IconName } from "./icons";
   import { schemaStore } from "$lib/stores/schema.svelte";
   import { tabsStore } from "$lib/stores/tabs.svelte";
   import { savedQueriesStore } from "$lib/stores/saved-queries.svelte";
@@ -27,7 +29,7 @@
 
   interface Item {
     key: string;
-    icon: string;
+    icon: IconName;
     label: string;
     hint?: string;
     run: () => void;
@@ -58,13 +60,13 @@
   }
 
   const actions = $derived<Item[]>([
-    { key: "a-new", icon: "📝", label: "Nueva consulta", run: () => { onnewquery(); close(); } },
-    { key: "a-table", icon: "🔧", label: "Nueva tabla", run: () => { onnewtable(); close(); } },
-    { key: "a-logs", icon: "📄", label: "Abrir logs", run: () => { onopenlogs(); close(); } },
-    { key: "a-history", icon: "🕘", label: "Abrir historial", run: () => { onopenhistory(); close(); } },
-    { key: "a-settings", icon: "⚙️", label: "Abrir ajustes", run: () => { onopensettings(); close(); } },
-    { key: "a-theme", icon: "🌓", label: "Cambiar tema (claro/oscuro)", run: () => { themeStore.toggle(); close(); } },
-    { key: "a-clear-hist", icon: "🧹", label: "Limpiar historial", run: () => { queryHistoryStore.clear(); close(); } },
+    { key: "a-new", icon: "square-pen", label: "Nueva consulta", run: () => { onnewquery(); close(); } },
+    { key: "a-table", icon: "wrench", label: "Nueva tabla", run: () => { onnewtable(); close(); } },
+    { key: "a-logs", icon: "file-text", label: "Abrir logs", run: () => { onopenlogs(); close(); } },
+    { key: "a-history", icon: "history", label: "Abrir historial", run: () => { onopenhistory(); close(); } },
+    { key: "a-settings", icon: "settings", label: "Abrir ajustes", run: () => { onopensettings(); close(); } },
+    { key: "a-theme", icon: "contrast", label: "Cambiar tema (claro/oscuro)", run: () => { themeStore.toggle(); close(); } },
+    { key: "a-clear-hist", icon: "eraser", label: "Limpiar historial", run: () => { queryHistoryStore.clear(); close(); } },
   ]);
 
   const items = $derived.by(() => {
@@ -80,7 +82,7 @@
       if (fuzzy(t.name, term))
         out.push({
           key: `tbl-${t.name}`,
-          icon: "🗂️",
+          icon: "table",
           label: t.name,
           hint: "tabla · SELECT *",
           run: () => { onselecttable(t.name); close(); },
@@ -91,7 +93,7 @@
       if (fuzzy(`estructura ${t.name}`, term))
         out.push({
           key: `str-${t.name}`,
-          icon: "🔧",
+          icon: "wrench",
           label: t.name,
           hint: "editar estructura",
           run: () => { onstructure(t.name); close(); },
@@ -101,7 +103,7 @@
       if (fuzzy(tab.title, term))
         out.push({
           key: `tab-${tab.id}`,
-          icon: "📑",
+          icon: "app-window",
           label: tab.title,
           hint: "pestaña",
           run: () => { tabsStore.activateTab(tab.id); close(); },
@@ -111,7 +113,7 @@
       if (fuzzy(s.name, term) || fuzzy(s.sql, term))
         out.push({
           key: `sav-${s.id}`,
-          icon: "★",
+          icon: "star",
           label: s.name,
           hint: "guardada",
           run: () => { savedQueriesStore.loadInto(s); close(); },
@@ -121,7 +123,7 @@
       if (fuzzy(h.sql, term))
         out.push({
           key: `his-${h.id}`,
-          icon: "🕘",
+          icon: "history",
           label: h.sql.replace(/\s+/g, " ").slice(0, 60),
           hint: "reciente",
           run: () => { queryHistoryStore.loadInto(h); close(); },
@@ -176,7 +178,7 @@
         onmousemove={() => (selectedIdx = i)}
         onclick={() => item.run()}
       >
-        <span class="oi-icon">{item.icon}</span>
+        <span class="oi-icon"><Icon name={item.icon} size={15} /></span>
         <span class="oi-label truncate">{item.label}</span>
         {#if item.hint}<span class="oi-hint">{item.hint}</span>{/if}
       </button>
@@ -194,8 +196,8 @@
     z-index: 1201;
     width: 92vw;
     max-width: 560px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     overflow: hidden;
@@ -225,7 +227,7 @@
     font-size: 13px;
   }
   .omnibox__item.selected { background: var(--accent-dim); }
-  .oi-icon { flex-shrink: 0; }
+  .oi-icon { flex-shrink: 0; color: var(--text-muted); }
   .oi-label { flex: 1; min-width: 0; }
   .oi-hint { flex-shrink: 0; font-size: 11px; color: var(--text-muted); }
 </style>

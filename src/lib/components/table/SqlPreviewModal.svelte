@@ -25,7 +25,7 @@
     background: var(--bg-base);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    color: var(--num);
+    color: var(--text-primary);
     font-size: 12px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
+
   let {
     message,
     detail = '',
@@ -30,7 +32,7 @@
 <div class="modal" role="dialog" aria-modal="true">
   <div class="modal__header">
     {#if danger}
-      <span class="modal__icon">⚠️</span>
+      <span class="modal__icon"><Icon name="triangle-alert" size={18} /></span>
     {/if}
     <h2 class="modal__title">{message}</h2>
   </div>
@@ -77,7 +79,7 @@
     margin-bottom: 8px;
   }
 
-  .modal__icon { font-size: 20px; flex-shrink: 0; }
+  .modal__icon { flex-shrink: 0; color: var(--error); }
 
   .modal__title {
     font-size: 15px;

@@ -2,6 +2,7 @@
   import { queryHistoryStore } from "$lib/stores/query-history.svelte";
   import { savedQueriesStore } from "$lib/stores/saved-queries.svelte";
   import type { QueryHistoryEntry, SavedQuery } from "$lib/types";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import ConfirmModal from "$lib/components/ui/ConfirmModal.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
@@ -61,7 +62,7 @@
       <button class="dtab {mode === 'history' ? 'active' : ''}" onclick={() => (mode = "history")}>Historial</button>
       <button class="dtab {mode === 'saved' ? 'active' : ''}" onclick={() => (mode = "saved")}>Guardadas</button>
     </div>
-    <button class="btn-ghost close-btn" onclick={onclose} aria-label="Cerrar">×</button>
+    <button class="icon-btn" onclick={onclose} title="Cerrar" aria-label="Cerrar"><Icon name="x" /></button>
   </div>
 
   <div class="drawer__search">
@@ -75,7 +76,7 @@
       {/if}
       {#each historyRows as entry (entry.id)}
         <button class="row" onclick={() => loadHistory(entry)}>
-          <span class="row-icon {entry.success ? 'ok' : 'err'}">{entry.success ? "✓" : "✗"}</span>
+          <span class="row-icon {entry.success ? '' : 'err'}"><Icon name={entry.success ? "check" : "circle-alert"} size={13} /></span>
           <span class="row-body">
             <span class="row-sql truncate">{entry.sql}</span>
             <span class="row-meta">
@@ -91,13 +92,13 @@
       {#each savedRows as item (item.id)}
         <div class="row-wrap">
           <button class="row" onclick={() => loadSaved(item)}>
-            <span class="row-icon saved">★</span>
+            <span class="row-icon"><Icon name="star" size={13} /></span>
             <span class="row-body">
               <span class="row-name truncate">{item.name}</span>
               <span class="row-sql truncate">{item.sql}</span>
             </span>
           </button>
-          <button class="btn-danger row-del" title="Borrar" onclick={() => savedQueriesStore.remove(item.id)}>🗑</button>
+          <button class="icon-btn icon-btn--danger" title="Borrar" aria-label="Borrar" onclick={() => savedQueriesStore.remove(item.id)}><Icon name="trash-2" size={14} /></button>
         </div>
       {/each}
     {/if}
@@ -134,7 +135,7 @@
     max-width: 92vw;
     z-index: 1091;
     background: var(--bg-surface);
-    border-left: 1px solid var(--border-strong);
+    border-left: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
@@ -158,7 +159,6 @@
   }
   .dtab:hover { background: var(--bg-hover); }
   .dtab.active { background: var(--accent-dim); color: var(--text-primary); }
-  .close-btn { font-size: 20px; line-height: 1; padding: 0 6px; }
 
   .drawer__search { padding: 8px 12px; }
   .drawer__search input { width: 100%; }
@@ -166,7 +166,7 @@
   .drawer__list { flex: 1; overflow: auto; padding: 4px 8px; }
   .empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 12px; }
 
-  .row-wrap { display: flex; align-items: stretch; }
+  .row-wrap { display: flex; align-items: center; }
   .row {
     flex: 1;
     display: flex;
@@ -179,15 +179,12 @@
     min-width: 0;
   }
   .row:hover { background: var(--bg-hover); }
-  .row-icon { flex-shrink: 0; font-size: 12px; margin-top: 2px; }
-  .row-icon.ok { color: var(--success); }
+  .row-icon { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
   .row-icon.err { color: var(--error); }
-  .row-icon.saved { color: var(--warning); }
   .row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .row-name { font-size: 12px; font-weight: 600; }
   .row-sql { font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); }
   .row-meta { font-size: 10px; color: var(--text-muted); }
-  .row-del { flex-shrink: 0; padding: 0 10px; }
 
   .drawer__footer { padding: 10px 12px; border-top: 1px solid var(--border); }
   .drawer__footer .btn-danger { width: 100%; padding: 6px; }

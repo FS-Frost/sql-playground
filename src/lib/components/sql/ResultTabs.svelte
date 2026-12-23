@@ -55,7 +55,6 @@
   .result-tabs {
     display: flex;
     flex-direction: column;
-    background: var(--bg-base);
     min-height: 80px;
     flex: 1;
     min-height: 0;
@@ -65,7 +64,7 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 4px 6px 0;
+    padding: 0 6px;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
@@ -78,20 +77,18 @@
     font-family: var(--font-mono);
     color: var(--text-secondary);
     background: transparent;
-    border: 1px solid var(--border);
-    border-bottom: none;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
     cursor: pointer;
     white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 5px;
   }
-  .result-tabs__tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .result-tabs__tab:hover { color: var(--text-primary); }
   .result-tabs__tab.active {
     color: var(--text-primary);
-    background: var(--bg-base);
-    border-color: var(--border-strong);
+    border-bottom-color: var(--accent);
   }
   .result-tabs__tab.has-error { color: var(--error); }
 

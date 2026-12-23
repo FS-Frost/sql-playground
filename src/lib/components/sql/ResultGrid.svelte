@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { QueryResultSet } from "$lib/types";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import ContextMenu, { type MenuItem } from "$lib/components/ui/ContextMenu.svelte";
   import { uiSettings } from "$lib/stores/ui-settings.svelte";
 
@@ -32,6 +33,8 @@
   let searchTerm = $state("");
   let hiddenCols = $state<Set<string>>(new Set());
   let showColMenu = $state(false);
+  // Ocultar la fila no borra los filtros: el botón queda marcado mientras haya alguno.
+  let showFilters = $state(false);
 
   const columns = $derived(result?.columns ?? []);
 
@@ -267,7 +270,7 @@
     <div class="result-empty">Ejecuta una query con Ctrl+Enter</div>
   {:else if result.error}
     <div class="result-error">
-      <span class="error-icon">✗</span>
+      <Icon name="circle-alert" />
       <span class="error-msg">{result.error}</span>
       <span class="result-time">{formatDuration(result.durationMs)}</span>
     </div>
@@ -284,6 +287,13 @@
       {#if columns.length > 0}
         <div class="flex gap-1 items-center">
           <input class="search-input" type="text" placeholder="Buscar en resultados…" bind:value={searchTerm} />
+          <button
+            class="icon-btn icon-btn--sm {filters.size > 0 ? 'filtering' : ''}"
+            onclick={() => (showFilters = !showFilters)}
+            title={filters.size > 0 ? `Filtrar por columna (${filters.size} activos)` : "Filtrar por columna"}
+            aria-label="Filtrar por columna"
+            aria-pressed={showFilters}
+          ><Icon name="funnel" size={14} /></button>
           <div class="col-menu-wrap">
             <button class="btn-ghost btn-xs" onclick={() => (showColMenu = !showColMenu)}>Columnas</button>
             {#if showColMenu}
@@ -319,31 +329,33 @@
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <div class="th-head" title="{col} — clic para ordenar" onclick={() => cycleSort(i)}>
                     <span class="th-label">{col}</span>
-                    <span class="th-sort">{sortColIdx === i ? (sortDir === "asc" ? "↑" : "↓") : ""}</span>
+                    <span class="th-sort">{#if sortColIdx === i}<Icon name={sortDir === "asc" ? "arrow-up" : "arrow-down"} size={12} />{/if}</span>
                   </div>
-                  <!-- svelte-ignore a11y_click_events_have_key_events -->
-                  <!-- svelte-ignore a11y_no_static_element_interactions -->
-                  <div class="th-filter" onclick={(e) => e.stopPropagation()}>
-                    {#if meta?.mode === "select"}
-                      <select
-                        class="filter-input"
-                        value={filters.get(col) ?? ""}
-                        onchange={(e) => setFilter(col, (e.target as HTMLSelectElement).value)}
-                      >
-                        {#each meta.options as opt}
-                          <option value={opt.value}>{opt.label}</option>
-                        {/each}
-                      </select>
-                    {:else}
-                      <input
-                        class="filter-input"
-                        type="text"
-                        placeholder="contiene…"
-                        value={filters.get(col) ?? ""}
-                        oninput={(e) => setFilter(col, (e.target as HTMLInputElement).value)}
-                      />
-                    {/if}
-                  </div>
+                  {#if showFilters}
+                    <!-- svelte-ignore a11y_click_events_have_key_events -->
+                    <!-- svelte-ignore a11y_no_static_element_interactions -->
+                    <div class="th-filter" onclick={(e) => e.stopPropagation()}>
+                      {#if meta?.mode === "select"}
+                        <select
+                          class="filter-input"
+                          value={filters.get(col) ?? ""}
+                          onchange={(e) => setFilter(col, (e.target as HTMLSelectElement).value)}
+                        >
+                          {#each meta.options as opt}
+                            <option value={opt.value}>{opt.label}</option>
+                          {/each}
+                        </select>
+                      {:else}
+                        <input
+                          class="filter-input"
+                          type="text"
+                          placeholder="contiene…"
+                          value={filters.get(col) ?? ""}
+                          oninput={(e) => setFilter(col, (e.target as HTMLInputElement).value)}
+                        />
+                      {/if}
+                    </div>
+                  {/if}
                 </th>
               {/each}
             </tr>
@@ -355,7 +367,7 @@
                 {#each visibleColumns as col}
                   {@const v = row[col]}
                   <td
-                    class={v === null || v === undefined ? "null-cell" : typeof v === "number" ? "num-cell" : ""}
+                    class={v === null || v === undefined ? "null-cell" : ""}
                     style="max-width: {uiSettings.cellMaxWidth}px"
                   >
                     {cellText(v)}
@@ -378,7 +390,6 @@
   .result-grid {
     display: flex;
     flex-direction: column;
-    background: var(--bg-base);
     min-height: 80px;
     flex: 1;
     min-height: 0;
@@ -403,7 +414,6 @@
     font-size: 13px;
     font-family: var(--font-mono);
   }
-  .error-icon { flex-shrink: 0; font-size: 16px; }
   .error-msg { flex: 1; }
   .result-time { color: var(--text-muted); font-size: 11px; flex-shrink: 0; }
 
@@ -413,7 +423,6 @@
     justify-content: space-between;
     padding: 4px 10px;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border);
     font-size: 12px;
     flex-shrink: 0;
   }
@@ -476,10 +485,9 @@
   .result-table th {
     position: sticky;
     top: 0;
-    background: var(--bg-elevated);
-    border-bottom: 2px solid var(--border);
-    border-right: 1px solid var(--border);
-    padding: 4px 10px;
+    background: var(--bg-surface);
+    box-shadow: inset 0 -1px 0 var(--border);
+    padding: 6px 10px;
     text-align: left;
     color: var(--text-secondary);
     font-size: 11px;
@@ -489,14 +497,15 @@
   .th-head:hover { color: var(--text-primary); }
   .result-table th.sorted { color: var(--text-primary); }
   .th-label { flex: 1; }
-  .th-sort { display: inline-block; width: 0.9em; color: var(--accent); }
+  .th-sort { display: inline-block; width: 12px; margin-left: 4px; }
+  .filtering, .filtering:hover:not(:disabled) { color: var(--accent); background: var(--accent-dim); }
   .th-filter { margin-top: 4px; font-weight: 400; }
   .filter-input {
     width: 100%;
     box-sizing: border-box;
     padding: 2px 6px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-family: var(--font-mono);
     color: var(--text-primary);
@@ -506,7 +515,6 @@
   .result-table td {
     padding: 3px 10px;
     border-bottom: 1px solid var(--border);
-    border-right: 1px solid var(--border);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -514,5 +522,4 @@
   .density-comfortable td { padding: 6px 12px; }
   .result-table tr:hover td { background: var(--bg-hover); }
   .null-cell { color: var(--text-muted); font-style: italic; }
-  .num-cell { color: var(--num); }
 </style>

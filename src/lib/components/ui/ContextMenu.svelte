@@ -11,6 +11,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Icon from './Icon.svelte';
 
   let {
     items,
@@ -97,7 +98,7 @@
       >
         <button class="menu-item menu-item--parent" disabled={item.disabled}>
           {item.label}
-          <span class="submenu-arrow">▸</span>
+          <span class="submenu-arrow"><Icon name="chevron-right" size={13} /></span>
         </button>
       </li>
     {:else}
@@ -147,11 +148,11 @@
   .context-menu {
     position: fixed;
     z-index: 1000;
-    background: var(--bg-elevated);
+    background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
-    padding: 4px 0;
+    padding: 4px;
     min-width: 160px;
     list-style: none;
   }
@@ -160,10 +161,10 @@
     display: block;
     width: 100%;
     text-align: left;
-    padding: 6px 14px;
+    padding: 6px 10px;
     background: transparent;
     color: var(--text-primary);
-    border-radius: 0;
+    border-radius: var(--radius-sm);
   }
 
   .menu-item:hover:not(:disabled) { background: var(--bg-hover); }
@@ -185,6 +186,5 @@
 
   .submenu-arrow {
     color: var(--text-muted);
-    font-size: 11px;
   }
 </style>

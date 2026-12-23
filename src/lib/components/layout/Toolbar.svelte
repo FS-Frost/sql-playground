@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getBuildInfo } from "$lib/buildInfo";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import { themeStore } from "$lib/stores/theme.svelte";
 
   let {
@@ -29,7 +30,9 @@
 
 <header class="toolbar">
   <div class="toolbar__brand">
-    <span class="brand-mark">▚</span>
+    <svg class="brand-mark" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+      <path d="M0 0h7v7H0zM7 7h7v7H7z" />
+    </svg>
     <span class="brand-name">SQL Playground</span>
   </div>
 
@@ -39,29 +42,13 @@
   </button>
 
   <div class="toolbar__actions">
-    <button class="btn-ghost icon-btn" onclick={onhistory} title="Historial (Ctrl+H)" aria-label="Historial">🕘</button>
-    <button class="btn-ghost icon-btn" onclick={onsettings} title="Ajustes" aria-label="Ajustes">⚙️</button>
-    <button
-      class="btn-ghost icon-btn"
-      onclick={() => themeStore.toggle()}
-      title="Cambiar tema"
-      aria-label="Cambiar tema"
-    >
-      {#if themeStore.theme === "dark"}
-        <!-- sol -->
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-        </svg>
-      {:else}
-        <!-- luna -->
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-      {/if}
+    <button class="icon-btn" onclick={onhistory} title="Historial (Ctrl+H)" aria-label="Historial"><Icon name="history" /></button>
+    <button class="icon-btn" onclick={onsettings} title="Ajustes" aria-label="Ajustes"><Icon name="settings" /></button>
+    <button class="icon-btn" onclick={() => themeStore.toggle()} title="Cambiar tema" aria-label="Cambiar tema">
+      <Icon name={themeStore.theme === "dark" ? "sun" : "moon"} />
     </button>
     <a
-      class="btn-ghost icon-btn"
+      class="icon-btn"
       href={REPO_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -83,7 +70,7 @@
     gap: 16px;
     padding: 0 12px;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
 
@@ -93,7 +80,7 @@
     gap: 8px;
     flex-shrink: 0;
   }
-  .brand-mark { color: var(--accent); font-size: 16px; }
+  .brand-mark { color: var(--accent); }
   .brand-name { font-weight: 600; color: var(--text-heading); font-size: 13px; }
 
   .omnibox-trigger {
@@ -105,8 +92,8 @@
     justify-content: space-between;
     gap: 12px;
     padding: 5px 12px;
-    background: var(--bg-input);
-    border: 1px solid var(--border);
+    background: var(--bg-base);
+    border: 1px solid transparent;
     border-radius: var(--radius);
     color: var(--text-muted);
     font-size: 12px;
@@ -116,9 +103,7 @@
     font-family: var(--font-mono);
     font-size: 10px;
     padding: 1px 6px;
-    background: var(--bg-active);
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
+    color: var(--text-muted);
   }
 
   .toolbar__actions {
@@ -127,15 +112,4 @@
     gap: 4px;
     flex-shrink: 0;
   }
-  .icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 28px;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-size: 15px;
-  }
-  .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
 </style>

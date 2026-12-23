@@ -1,5 +1,8 @@
 /* ===== CSS Variables — Dark Theme ===== */
 :root {
+  color-scheme: dark;
+  accent-color: var(--accent);
+
   --bg-base: #141518;
   --bg-surface: #1d1e23;
   --bg-elevated: #282a31;
@@ -7,8 +10,8 @@
   --bg-active: #383b45;
   --bg-input: #101114;
 
-  --border: #34363e;
-  --border-strong: #45474f;
+  --border: #2b2d34;
+  --border-strong: #3f414a;
   --border-focus: #2f90e3;
 
   --text-primary: #e7e8ec;
@@ -29,20 +32,18 @@
   --error-dim: #3a1414;
   --info: #42a5f5;
 
-  --num: #e0a17a;
-
   --overlay: rgba(8, 9, 11, 0.62);
   --overlay-loading: rgba(12, 13, 16, 0.60);
 
   --sidebar-width: 260px;
-  --tabbar-height: 42px;
+  --tabbar-height: 36px;
   --toolbar-height: 40px;
 
   --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --radius-sm: 3px;
-  --radius: 5px;
+  --radius-sm: 4px;
+  --radius: 6px;
   --radius-lg: 8px;
 
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -51,6 +52,8 @@
 
 /* ===== CSS Variables — Light Theme ===== */
 :root[data-theme="light"] {
+  color-scheme: light;
+
   --bg-base: #f5f5f5;
   --bg-surface: #ffffff;
   --bg-elevated: #ebebeb;
@@ -58,8 +61,8 @@
   --bg-active: #d4d4d4;
   --bg-input: #ffffff;
 
-  --border: #d0d0d0;
-  --border-strong: #b3b3b3;
+  --border: #e2e2e4;
+  --border-strong: #c6c6ca;
   --border-focus: #007acc;
 
   --text-primary: #1e1e1e;
@@ -79,8 +82,6 @@
   --error: #c62828;
   --error-dim: #ffebee;
   --info: #1565c0;
-
-  --num: #b45309;
 
   --overlay: rgba(30, 30, 30, 0.35);
   --overlay-loading: rgba(255, 255, 255, 0.6);
@@ -176,6 +177,24 @@ code, pre {
   color: var(--text-secondary);
 }
 .btn-ghost:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+
+/* Botón de solo ícono: siempre con title y aria-label. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+.icon-btn--sm { width: 22px; height: 22px; }
+.icon-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+.icon-btn--danger:hover:not(:disabled) { background: var(--error-dim); color: var(--error); }
+
+.with-icon { display: inline-flex; align-items: center; gap: 6px; }
 
 .btn-danger {
   background: transparent;

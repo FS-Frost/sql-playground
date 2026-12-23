@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "$lib/components/ui/Icon.svelte";
   import { logsStore } from "$lib/stores/logs.svelte";
 
   let open = $state<Set<string>>(new Set());
@@ -28,7 +29,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="log-head" onclick={() => toggle(entry.id)}>
-          <span class="log-caret">{open.has(entry.id) ? "▾" : "▸"}</span>
+          <span class="log-caret"><Icon name={open.has(entry.id) ? "chevron-down" : "chevron-right"} size={14} /></span>
           <span class="log-title truncate">{entry.title}</span>
           <button class="btn-ghost btn-xs" onclick={(e) => { e.stopPropagation(); copy(entry.text); }}>Copiar</button>
         </div>
@@ -67,7 +68,7 @@
     font-family: var(--font-mono);
   }
   .log-head:hover { background: var(--bg-hover); }
-  .log-caret { color: var(--text-muted); font-size: 10px; }
+  .log-caret { color: var(--text-muted); }
   .log-title { flex: 1; color: var(--text-secondary); }
   .log-body {
     margin: 0 0 8px 20px;

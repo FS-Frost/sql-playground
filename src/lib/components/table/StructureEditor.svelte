@@ -11,6 +11,7 @@
   import { structureDrafts } from "$lib/stores/structure-drafts";
   import { randomUUID } from "$lib/storage";
   import type { ToastType } from "$lib/components/ui/Toast.svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import ColumnSelectModal from "./ColumnSelectModal.svelte";
   import SqlPreviewModal from "./SqlPreviewModal.svelte";
 
@@ -194,7 +195,7 @@
         {#if original}
           <button class="btn-danger" onclick={() => ondrop(original!.name)}>Eliminar tabla</button>
         {/if}
-        <button class="btn-primary" onclick={preview} disabled={!isDirty || readonly}>Previsualizar SQL →</button>
+        <button class="btn-primary" onclick={preview} disabled={!isDirty || readonly}>Previsualizar SQL</button>
       </div>
     </div>
   {/if}
@@ -252,12 +253,12 @@
                     disabled={col.generated}
                   />
                 </td>
-                <td><button class="btn-danger" onclick={() => removeColumn(i)} title="Eliminar columna" aria-label="Eliminar columna">×</button></td>
+                <td><button class="icon-btn icon-btn--danger" onclick={() => removeColumn(i)} title="Eliminar columna" aria-label="Eliminar columna"><Icon name="x" size={14} /></button></td>
               </tr>
             {/each}
           </tbody>
         </table>
-        <button class="btn-ghost add" onclick={addColumn}>+ Columna</button>
+        <button class="btn-ghost with-icon add" onclick={addColumn}><Icon name="plus" size={14} />Columna</button>
       {:else if section === "indexes"}
         <table>
           <thead><tr><th>Nombre</th><th>Columnas</th><th>Único</th><th></th></tr></thead>
@@ -265,18 +266,18 @@
             {#each draft.indexes as ix, i (ix.key)}
               <tr>
                 {#if ix.locked}
-                  <td colspan="3"><code title="Parcial, por expresión o con orden: se conserva, pero no se edita aquí">🔒 {ix.sql}</code></td>
+                  <td colspan="3"><code title="Parcial, por expresión o con orden: se conserva, pero no se edita aquí"><Icon name="lock" size={12} />{ix.sql}</code></td>
                 {:else}
                   <td><input bind:value={ix.name} placeholder="automático" aria-label="Nombre" /></td>
                   <td><button class="picker" onclick={() => (pickingIndex = i)}>{ix.columns.map(columnName).join(", ") || "seleccionar…"}</button></td>
                   <td class="center"><input type="checkbox" bind:checked={ix.unique} aria-label="Único" /></td>
                 {/if}
-                <td><button class="btn-danger" onclick={() => draft!.indexes.splice(i, 1)} title="Eliminar índice" aria-label="Eliminar índice">×</button></td>
+                <td><button class="icon-btn icon-btn--danger" onclick={() => draft!.indexes.splice(i, 1)} title="Eliminar índice" aria-label="Eliminar índice"><Icon name="x" size={14} /></button></td>
               </tr>
             {/each}
           </tbody>
         </table>
-        <button class="btn-ghost add" onclick={addIndex}>+ Índice</button>
+        <button class="btn-ghost with-icon add" onclick={addIndex}><Icon name="plus" size={14} />Índice</button>
       {:else}
         <table>
           <thead>
@@ -286,7 +287,7 @@
             {#each draft.foreignKeys as fk, i (fk.key)}
               <tr>
                 {#if fk.locked}
-                  <td colspan="7"><code title="De varias columnas: se conserva, pero no se edita aquí">🔒 {fk.sql}</code></td>
+                  <td colspan="7"><code title="De varias columnas: se conserva, pero no se edita aquí"><Icon name="lock" size={12} />{fk.sql}</code></td>
                 {:else}
                   <td><input bind:value={fk.name} placeholder="opcional" aria-label="Nombre" /></td>
                   <td>
@@ -316,13 +317,13 @@
                   </td>
                   <td><select bind:value={fk.onDelete} aria-label="ON DELETE">{#each ACTIONS as a}<option>{a}</option>{/each}</select></td>
                   <td><select bind:value={fk.onUpdate} aria-label="ON UPDATE">{#each ACTIONS as a}<option>{a}</option>{/each}</select></td>
-                  <td><button class="btn-danger" onclick={() => draft!.foreignKeys.splice(i, 1)} title="Eliminar clave foránea" aria-label="Eliminar clave foránea">×</button></td>
+                  <td><button class="icon-btn icon-btn--danger" onclick={() => draft!.foreignKeys.splice(i, 1)} title="Eliminar clave foránea" aria-label="Eliminar clave foránea"><Icon name="x" size={14} /></button></td>
                 {/if}
               </tr>
             {/each}
           </tbody>
         </table>
-        <button class="btn-ghost add" onclick={addFk}>+ Clave foránea</button>
+        <button class="btn-ghost with-icon add" onclick={addFk}><Icon name="plus" size={14} />Clave foránea</button>
       {/if}
     </fieldset>
 
@@ -363,7 +364,6 @@
     gap: 12px;
     padding: 6px 12px;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border);
   }
   .table-name { width: 260px; font-weight: 600; }
   .actions { display: flex; gap: 6px; margin-left: auto; }
@@ -373,16 +373,15 @@
   .banner.error { background: var(--error-dim); color: var(--error); }
   .banner.warning { background: var(--warning-dim); color: var(--warning); }
 
-  .sections { display: flex; border-bottom: 1px solid var(--border); }
+  .sections { display: flex; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
   .sections button {
     padding: 6px 16px;
     border-radius: 0;
-    border-right: 1px solid var(--border);
     border-bottom: 2px solid transparent;
     color: var(--text-secondary);
   }
-  .sections button:hover { background: var(--bg-hover); }
-  .sections button.active { background: var(--bg-surface); color: var(--text-primary); border-bottom-color: var(--accent); }
+  .sections button:hover { color: var(--text-primary); }
+  .sections button.active { color: var(--text-primary); border-bottom-color: var(--accent); }
 
   .content { flex: 1; min-height: 0; overflow: auto; padding: 12px; border: none; }
   table { width: 100%; border-collapse: collapse; }
@@ -392,15 +391,15 @@
     white-space: nowrap;
     font-size: 12px;
     color: var(--text-secondary);
-    background: var(--bg-elevated);
   }
-  td { padding: 3px 4px; border-bottom: 1px solid var(--border); }
+  td { padding: 3px 4px; }
   td input:not([type="checkbox"]), td select, .picker { width: 100%; min-width: 90px; font-size: 12px; }
   td input:disabled { opacity: 0.5; }
   .center { text-align: center; }
   .picker { text-align: left; background: var(--bg-input); border: 1px solid var(--border); }
   .picker:hover { border-color: var(--border-focus); }
   .add { margin-top: 10px; }
+  td code { display: flex; align-items: center; gap: 6px; padding: 5px 4px; }
   code { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
 
   details { max-height: 40%; overflow: auto; border-top: 1px solid var(--border); background: var(--bg-surface); }
