@@ -18,6 +18,10 @@ const config = {
 			precompress: false,
 			strict: true,
 		}),
+		// En desarrollo estorba: serviría copias viejas.
+		serviceWorker: {
+			register: process.env.NODE_ENV !== 'development',
+		},
 		prerender: {
 			handleMissingId: () => { },
 		},

@@ -1,10 +1,10 @@
 <script lang="ts">
-    import loader from "@monaco-editor/loader";
-    import type { Monaco } from "@monaco-editor/loader";
     import type { editor as MonacoEditor } from "monaco-editor";
     import { onMount, onDestroy } from "svelte";
     import { themeStore } from "$lib/stores/theme.svelte";
     import { uiSettings } from "$lib/stores/ui-settings.svelte";
+
+    type Monaco = typeof import("$lib/monaco");
 
     type Props = {
         value: string;
@@ -27,8 +27,8 @@
     }: Props = $props();
 
     let divEditor = $state<HTMLElement>();
-    let monaco = $state<Monaco>();
-    let editor = $state<MonacoEditor.IStandaloneCodeEditor>();
+    let monaco = $state.raw<Monaco>();
+    let editor = $state.raw<MonacoEditor.IStandaloneCodeEditor>();
     let applyingExternal = false;
 
     export function setValue(v: string): void {
@@ -53,9 +53,9 @@
 
     onMount(async () => {
         if (divEditor == null) return;
-        monaco = await loader.init();
+        monaco = await import("$lib/monaco");
         // La pestaña pudo cerrarse mientras Monaco cargaba.
-        if (monaco == null || divEditor == null) return;
+        if (divEditor == null) return;
 
         editor = monaco.editor.create(divEditor, {
             value,

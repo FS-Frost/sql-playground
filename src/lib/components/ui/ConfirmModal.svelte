@@ -103,7 +103,7 @@
   }
 
   .btn-danger-solid {
-    background: var(--error);
+    background: var(--error-fill);
     color: #fff;
     border: none;
     padding: 6px 14px;

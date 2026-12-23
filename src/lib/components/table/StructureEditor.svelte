@@ -381,7 +381,7 @@
     color: var(--text-secondary);
   }
   .sections button:hover { color: var(--text-primary); }
-  .sections button.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+  .sections button.active { color: var(--text-primary); border-bottom-color: var(--accent-fg); }
 
   .content { flex: 1; min-height: 0; overflow: auto; padding: 12px; border: none; }
   table { width: 100%; border-collapse: collapse; }
@@ -396,7 +396,7 @@
   td input:not([type="checkbox"]), td select, .picker { width: 100%; min-width: 90px; font-size: 12px; }
   td input:disabled { opacity: 0.5; }
   .center { text-align: center; }
-  .picker { text-align: left; background: var(--bg-input); border: 1px solid var(--border); }
+  .picker { text-align: left; background: var(--bg-input); border: 1px solid var(--border-input); }
   .picker:hover { border-color: var(--border-focus); }
   .add { margin-top: 10px; }
   td code { display: flex; align-items: center; gap: 6px; padding: 5px 4px; }

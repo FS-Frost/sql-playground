@@ -80,7 +80,7 @@
     gap: 8px;
     flex-shrink: 0;
   }
-  .brand-mark { color: var(--accent); }
+  .brand-mark { color: var(--accent-fg); }
   .brand-name { font-weight: 600; color: var(--text-heading); font-size: 13px; }
 
   .omnibox-trigger {
@@ -93,7 +93,7 @@
     gap: 12px;
     padding: 5px 12px;
     background: var(--bg-base);
-    border: 1px solid transparent;
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     color: var(--text-muted);
     font-size: 12px;

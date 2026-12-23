@@ -239,10 +239,10 @@
     user-select: none;
   }
   .tab:hover { color: var(--text-primary); }
-  .tab--drag-over { border-left: 2px solid var(--accent); }
+  .tab--drag-over { border-left: 2px solid var(--accent-fg); }
   .tab--active {
     color: var(--text-primary);
-    border-bottom-color: var(--accent);
+    border-bottom-color: var(--accent-fg);
   }
 
   .tab__text {
@@ -260,7 +260,7 @@
     font-family: inherit;
     background: var(--bg-active);
     color: var(--text-primary);
-    border: 1px solid var(--accent);
+    border: 1px solid var(--accent-fg);
     border-radius: var(--radius-sm);
     padding: 0 4px;
     width: 100%;

@@ -183,7 +183,7 @@
 
   .chip {
     padding: 5px 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-input);
     border-radius: var(--radius);
     color: var(--text-secondary);
     font-size: 12px;

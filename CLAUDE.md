@@ -19,6 +19,8 @@ Cada push a `main` despliega (`.github/workflows/main.yml`).
 - `src/lib/structure/`: motor del editor de estructura (`parse` → `read` → `generate` → `apply`), sin dependencias de Svelte
 - `src/lib/stores/*.svelte.ts`: estado global con runes
 - `src/lib/db.ts`: acceso a la base; `window.db` se inicializa en `src/app.html`
+- `src/lib/monaco.ts`: Monaco incluido en la app, con carga diferida
+- `src/service-worker.ts`: copia sin conexión; solo se registra en el build, no en desarrollo
 - `src/lib/storage.ts`: helpers de `localStorage`
 
 ## Vocabulario
@@ -35,7 +37,11 @@ Cada push a `main` despliega (`.github/workflows/main.yml`).
 - Colores, bordes y radios mediante las variables CSS de `src/routes/styles.css`, compatibles con tema claro y oscuro.
 - Interfaz minimalista:
   - Íconos de línea de Lucide, del color del texto; el logo de GitHub es la única excepción. No usar emojis ni glifos de texto como íconos.
-  - El azul (`--accent`) se reserva para la acción principal, lo activo y el foco; el rojo, para errores y acciones destructivas. El resto, en grises.
+  - El azul oscuro se reserva para la acción principal, lo activo y el foco; el rojo, para errores y acciones destructivas. El resto, en grises.
+  - `--accent` es para rellenos con texto blanco; `--accent-fg`, para líneas, íconos y texto (en tema oscuro es más claro).
+- Contraste mínimo WCAG AA, verificado en `tests/contrast.test.ts`; los campos usan `--border-input`.
+- La app es una PWA y debe funcionar sin conexión: no cargar nada desde un CDN.
+- El service worker solo borra sus propias cachés (`sql-playground-*`): `github.io` las comparte con los demás repos.
 - La app se sirve bajo `/sql-playground/`: usar rutas relativas para los archivos de `static/`.
 - La base vive solo en memoria y se vuelve a sembrar en cada recarga; no persistirla sin acordarlo antes.
 - Todo cambio de estructura hecho desde la interfaz muestra el SQL antes de aplicarse y corre en una transacción: se aplica completo o nada.

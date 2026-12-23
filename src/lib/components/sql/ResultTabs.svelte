@@ -88,7 +88,7 @@
   .result-tabs__tab:hover { color: var(--text-primary); }
   .result-tabs__tab.active {
     color: var(--text-primary);
-    border-bottom-color: var(--accent);
+    border-bottom-color: var(--accent-fg);
   }
   .result-tabs__tab.has-error { color: var(--error); }
 

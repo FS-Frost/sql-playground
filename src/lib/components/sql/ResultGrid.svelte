@@ -432,7 +432,7 @@
   .search-input {
     width: 180px;
     padding: 3px 8px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-input);
     border-radius: var(--radius-sm);
     font-size: 11px;
     color: var(--text-primary);
@@ -498,13 +498,13 @@
   .result-table th.sorted { color: var(--text-primary); }
   .th-label { flex: 1; }
   .th-sort { display: inline-block; width: 12px; margin-left: 4px; }
-  .filtering, .filtering:hover:not(:disabled) { color: var(--accent); background: var(--accent-dim); }
+  .filtering, .filtering:hover:not(:disabled) { color: var(--accent-fg); background: var(--accent-dim); }
   .th-filter { margin-top: 4px; font-weight: 400; }
   .filter-input {
     width: 100%;
     box-sizing: border-box;
     padding: 2px 6px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-input);
     border-radius: var(--radius-sm);
     font-size: 11px;
     font-family: var(--font-mono);
