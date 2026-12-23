@@ -9,8 +9,17 @@ declare global {
 		// interface Platform {}
 	}
 
+	interface BeforeInstallPromptEvent extends Event {
+		prompt(): Promise<unknown>;
+	}
+
 	interface Window {
 		db: Database;
+		installPrompt?: BeforeInstallPromptEvent;
+	}
+
+	interface WindowEventMap {
+		beforeinstallprompt: BeforeInstallPromptEvent;
 	}
 }
 

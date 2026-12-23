@@ -9,6 +9,13 @@
 	<meta name="theme-color" content="#003eb3" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 
+	<script>
+		// Puede llegar antes de que cargue la app; lo usa src/lib/stores/install.svelte.ts
+		addEventListener("beforeinstallprompt", (event) => {
+			event.preventDefault();
+			window.installPrompt = event;
+		});
+	</script>
 	<script src="./sql-wasm.js"></script>
 	<script type="module">
 		const sqlPromise = initSqlJs({

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { getBuildInfo } from "$lib/buildInfo";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { installStore } from "$lib/stores/install.svelte";
   import { themeStore } from "$lib/stores/theme.svelte";
 
   let {
@@ -42,6 +43,11 @@
   </button>
 
   <div class="toolbar__actions">
+    {#if installStore.available}
+      <button class="btn-ghost with-icon install-btn" onclick={() => installStore.install()} title="Instalar como app; funciona sin conexión" aria-label="Instalar app">
+        <Icon name="download" /><span class="install-btn__label">Instalar app</span>
+      </button>
+    {/if}
     <button class="icon-btn" onclick={onhistory} title="Historial (Ctrl+H)" aria-label="Historial"><Icon name="history" /></button>
     <button class="icon-btn" onclick={onsettings} title="Ajustes" aria-label="Ajustes"><Icon name="settings" /></button>
     <button class="icon-btn" onclick={() => themeStore.toggle()} title="Cambiar tema" aria-label="Cambiar tema">
@@ -111,5 +117,10 @@
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
+  }
+
+  .install-btn { height: 28px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 12px; }
+  @media (max-width: 720px) {
+    .install-btn__label { display: none; }
   }
 </style>
