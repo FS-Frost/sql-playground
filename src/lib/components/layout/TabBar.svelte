@@ -34,6 +34,7 @@
   const icons: Record<string, string> = {
     sql: "📝",
     logs: "📄",
+    structure: "🔧",
   };
 
   let editingTabId = $state<string | null>(null);
@@ -41,7 +42,7 @@
   let editInput: HTMLInputElement | undefined = $state(undefined);
 
   function startRename(tab: Tab) {
-    if (tab.type === "logs") return;
+    if (tab.type !== "sql") return;
     editingTabId = tab.id;
     editingValue = tab.title;
     setTimeout(() => editInput?.select(), 0);
@@ -152,7 +153,7 @@
           <span
             class="tab__title truncate"
             ondblclick={(e) => { e.stopPropagation(); startRename(tab); }}
-            title={tab.type !== "logs" ? "Doble clic para renombrar" : tab.title}
+            title={tab.type === "sql" ? "Doble clic para renombrar" : tab.title}
           >{tab.title}</span>
         {/if}
       </span>

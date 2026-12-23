@@ -54,7 +54,8 @@
     onMount(async () => {
         if (divEditor == null) return;
         monaco = await loader.init();
-        if (monaco == null) return;
+        // La pestaña pudo cerrarse mientras Monaco cargaba.
+        if (monaco == null || divEditor == null) return;
 
         editor = monaco.editor.create(divEditor, {
             value,

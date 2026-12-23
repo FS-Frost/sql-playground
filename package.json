@@ -8,9 +8,11 @@
         "build": "vite build",
         "preview": "vite preview",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+        "test": "bun test tests",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
     },
     "devDependencies": {
+        "@types/bun": "^1.1.0",
         "@types/js-yaml": "^4.0.5",
         "@types/lodash": "^4.14.185",
         "@types/sql.js": "^1.4.4",

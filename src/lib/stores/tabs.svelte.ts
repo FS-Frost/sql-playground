@@ -90,6 +90,25 @@ function createTabsStore() {
         return id;
     }
 
+    const structureTitle = (table: string) => (table ? `Estructura: ${table}` : "Nueva tabla");
+
+    // Sin tabla: pestaña para crear una nueva.
+    function openStructureTab(table = ""): string {
+        const existing = table && _tabs.find((t) => t.type === "structure" && t.table === table);
+        if (existing) {
+            _activeTabId = existing.id;
+            return existing.id;
+        }
+        const id = randomUUID();
+        _tabs = [..._tabs, { id, type: "structure", title: structureTitle(table), sqlContent: "", table }];
+        _activeTabId = id;
+        return id;
+    }
+
+    function setStructureTable(id: string, table: string): void {
+        updateTab(id, { table, title: structureTitle(table) });
+    }
+
     function closeTab(id: string): void {
         const idx = _tabs.findIndex((t) => t.id === id);
         if (idx === -1) return;
@@ -169,6 +188,8 @@ function createTabsStore() {
         nextQueryTitle,
         newSqlTab,
         openLogsTab,
+        openStructureTab,
+        setStructureTable,
         closeTab,
         restoreTab,
         clearClosedHistory,

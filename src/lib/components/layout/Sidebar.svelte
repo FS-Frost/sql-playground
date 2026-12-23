@@ -1,14 +1,21 @@
 <script lang="ts">
   import { schemaStore } from "$lib/stores/schema.svelte";
   import { uiSettings } from "$lib/stores/ui-settings.svelte";
+  import ContextMenu from "$lib/components/ui/ContextMenu.svelte";
   import { getStoredNumber, setString } from "$lib/storage";
 
   let {
     collapsed = $bindable(false),
     oninsert,
+    onstructure,
+    onnewtable,
+    ondroptable,
   }: {
     collapsed?: boolean;
     oninsert: (sql: string) => void;
+    onstructure: (table: string) => void;
+    onnewtable: () => void;
+    ondroptable: (table: string) => void;
   } = $props();
 
   const WIDTH_KEY = "sqlpg:sidebarWidth";
@@ -29,6 +36,13 @@
   function selectTable(name: string) {
     const q = `SELECT * FROM "${name}" LIMIT ${uiSettings.defaultQueryLimit};`;
     oninsert(q);
+  }
+
+  let menu = $state<{ table: string; x: number; y: number } | null>(null);
+
+  function openMenu(e: MouseEvent, table: string) {
+    e.preventDefault();
+    menu = { table, x: e.clientX, y: e.clientY };
   }
 
   // Resize
@@ -62,6 +76,7 @@
     <div class="sidebar__header">
       <span class="sidebar__title">ESQUEMA</span>
       <div class="flex gap-1">
+        <button class="btn-ghost icon-btn" title="Nueva tabla" aria-label="Nueva tabla" onclick={onnewtable}>＋</button>
         <button class="btn-ghost icon-btn" title="Refrescar" onclick={() => schemaStore.refresh()}>⟳</button>
         <button class="btn-ghost icon-btn" title="Ocultar (Ctrl+B)" onclick={() => (collapsed = true)}>◂</button>
       </div>
@@ -79,7 +94,7 @@
         <div class="tree-node">
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="tree-table">
+          <div class="tree-table" oncontextmenu={(e) => openMenu(e, table.name)}>
             <button class="tree-caret btn-ghost" onclick={() => toggleTable(table.name)} aria-label="Expandir">
               {expanded.has(table.name) ? "▾" : "▸"}
             </button>
@@ -87,6 +102,7 @@
               <span class="tree-icon">🗂️</span>
               <span class="truncate">{table.name}</span>
             </button>
+            <button class="tree-run btn-ghost" title="Editar estructura" aria-label="Editar estructura" onclick={() => onstructure(table.name)}>🔧</button>
             <button class="tree-run btn-ghost" title="SELECT * FROM {table.name}" onclick={() => selectTable(table.name)}>▷</button>
           </div>
           {#if expanded.has(table.name)}
@@ -109,6 +125,21 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="sidebar__resize" onmousedown={startResize}></div>
   </aside>
+{/if}
+
+{#if menu}
+  {@const { table, x, y } = menu}
+  <ContextMenu
+    {x}
+    {y}
+    items={[
+      { label: "Consultar (SELECT *)", action: () => selectTable(table) },
+      { label: "Editar estructura", action: () => onstructure(table) },
+      { label: "", divider: true },
+      { label: "Eliminar tabla…", danger: true, action: () => ondroptable(table) },
+    ]}
+    onclose={() => (menu = null)}
+  />
 {/if}
 
 <style>
@@ -176,7 +207,7 @@
   }
   .tree-icon { flex-shrink: 0; }
   .tree-run { opacity: 0; padding: 2px 6px; color: var(--accent); font-size: 11px; }
-  .tree-table:hover .tree-run { opacity: 1; }
+  .tree-table:hover .tree-run, .tree-run:focus-visible { opacity: 1; }
 
   .tree-columns { padding: 2px 0 4px 22px; }
   .tree-col {

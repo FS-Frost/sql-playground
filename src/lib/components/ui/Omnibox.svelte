@@ -9,6 +9,8 @@
     onclose,
     onselecttable,
     onnewquery,
+    onnewtable,
+    onstructure,
     onopenlogs,
     onopensettings,
     onopenhistory,
@@ -16,6 +18,8 @@
     onclose: () => void;
     onselecttable: (name: string) => void;
     onnewquery: () => void;
+    onnewtable: () => void;
+    onstructure: (table: string) => void;
     onopenlogs: () => void;
     onopensettings: () => void;
     onopenhistory: () => void;
@@ -55,6 +59,7 @@
 
   const actions = $derived<Item[]>([
     { key: "a-new", icon: "📝", label: "Nueva consulta", run: () => { onnewquery(); close(); } },
+    { key: "a-table", icon: "🔧", label: "Nueva tabla", run: () => { onnewtable(); close(); } },
     { key: "a-logs", icon: "📄", label: "Abrir logs", run: () => { onopenlogs(); close(); } },
     { key: "a-history", icon: "🕘", label: "Abrir historial", run: () => { onopenhistory(); close(); } },
     { key: "a-settings", icon: "⚙️", label: "Abrir ajustes", run: () => { onopensettings(); close(); } },
@@ -79,6 +84,17 @@
           label: t.name,
           hint: "tabla · SELECT *",
           run: () => { onselecttable(t.name); close(); },
+        });
+    }
+    // Solo al buscar, para no duplicar la lista de tablas.
+    for (const t of term ? schemaStore.tables : []) {
+      if (fuzzy(`estructura ${t.name}`, term))
+        out.push({
+          key: `str-${t.name}`,
+          icon: "🔧",
+          label: t.name,
+          hint: "editar estructura",
+          run: () => { onstructure(t.name); close(); },
         });
     }
     for (const tab of tabsStore.tabs) {

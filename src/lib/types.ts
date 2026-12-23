@@ -1,12 +1,14 @@
 // ===== Tabs =====
 
-export type TabType = "sql" | "logs";
+export type TabType = "sql" | "logs" | "structure";
 
 export interface Tab {
     id: string;
     type: TabType;
     title: string;
     sqlContent: string;
+    /** Solo en pestañas de estructura; vacío = tabla nueva. */
+    table?: string;
 }
 
 export interface ClosedTab {

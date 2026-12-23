@@ -5,7 +5,10 @@
     import { schemaStore } from "$lib/stores/schema.svelte";
     import { savedQueriesStore } from "$lib/stores/saved-queries.svelte";
     import { logsStore } from "$lib/stores/logs.svelte";
+    import { queryHistoryStore } from "$lib/stores/query-history.svelte";
     import { waitForDb, seed } from "$lib/db";
+    import { dropTable, previewDrop } from "$lib/structure/apply";
+    import { dependents } from "$lib/structure/read";
     import Toolbar from "$lib/components/layout/Toolbar.svelte";
     import Sidebar from "$lib/components/layout/Sidebar.svelte";
     import TabBar from "$lib/components/layout/TabBar.svelte";
@@ -13,6 +16,8 @@
     import LogsView from "$lib/components/sql/LogsView.svelte";
     import QueryHistoryDrawer from "$lib/components/sql/QueryHistoryDrawer.svelte";
     import SaveQueryModal from "$lib/components/sql/SaveQueryModal.svelte";
+    import StructureEditor from "$lib/components/table/StructureEditor.svelte";
+    import ConfirmModal from "$lib/components/ui/ConfirmModal.svelte";
     import SettingsModal from "$lib/components/SettingsModal.svelte";
     import Omnibox from "$lib/components/ui/Omnibox.svelte";
     import Toast from "$lib/components/ui/Toast.svelte";
@@ -26,6 +31,8 @@
     let showHistory = $state(false);
     let showHelp = $state(false);
     let saveSql = $state<string | null>(null);
+
+    let dropTarget = $state<{ table: string; detail: string } | null>(null);
 
     let editorTabRef = $state<SqlEditorTab>();
     let toastRef = $state<Toast>();
@@ -79,6 +86,41 @@
         saveSql = null;
     }
 
+    function askDrop(table: string) {
+        try {
+            const { script } = previewDrop(window.db, table);
+            const users = dependents(window.db, table);
+            const warning = users.length > 0 ? ` Dejarán de funcionar: ${users.join(", ")}.` : "";
+            dropTarget = { table, detail: `Se perderán la tabla y todas sus filas.${warning} Se ejecutará: ${script}` };
+        } catch (e) {
+            toastRef?.showToast((e as Error).message, "error");
+        }
+    }
+
+    function doDrop() {
+        const { table } = dropTarget!;
+        dropTarget = null;
+        const start = performance.now();
+        try {
+            const { script } = dropTable(window.db, table);
+            logsStore.add("Estructura", script);
+            queryHistoryStore.append({
+                sql: script,
+                timestamp: Date.now(),
+                success: true,
+                durationMs: performance.now() - start,
+            });
+            for (const t of tabsStore.tabs) {
+                if (t.type === "structure" && t.table === table) tabsStore.closeTab(t.id);
+            }
+            toastRef?.showToast(`Tabla "${table}" eliminada`, "success");
+        } catch (e) {
+            logsStore.add("ERROR: estructura", (e as Error).message);
+            toastRef?.showToast((e as Error).message, "error");
+        }
+        schemaStore.refresh();
+    }
+
     function handleKeydown(e: KeyboardEvent) {
         const ctrl = e.ctrlKey || e.metaKey;
         if (ctrl && e.key.toLowerCase() === "k") {
@@ -119,7 +161,13 @@
     />
 
     <div class="ide__body">
-        <Sidebar bind:collapsed={sidebarCollapsed} oninsert={insertSql} />
+        <Sidebar
+            bind:collapsed={sidebarCollapsed}
+            oninsert={insertSql}
+            onstructure={(t) => tabsStore.openStructureTab(t)}
+            onnewtable={() => tabsStore.openStructureTab()}
+            ondroptable={askDrop}
+        />
 
         <main class="ide__main">
             <TabBar onnewquery={() => tabsStore.newSqlTab()} onopenfile={(c) => openFile(c)} />
@@ -133,6 +181,12 @@
                     {#key activeTab.id}
                         {#if activeTab.type === "sql"}
                             <SqlEditorTab bind:this={editorTabRef} tab={activeTab} onsave={(sql) => (saveSql = sql)} />
+                        {:else if activeTab.type === "structure"}
+                            <StructureEditor
+                                tab={activeTab}
+                                ontoast={(m, type) => toastRef?.showToast(m, type)}
+                                ondrop={askDrop}
+                            />
                         {:else if activeTab.type === "logs"}
                             <LogsView />
                         {/if}
@@ -150,6 +204,8 @@
         onclose={() => (showOmnibox = false)}
         onselecttable={insertSql}
         onnewquery={() => tabsStore.newSqlTab()}
+        onnewtable={() => tabsStore.openStructureTab()}
+        onstructure={(t) => tabsStore.openStructureTab(t)}
         onopenlogs={() => tabsStore.openLogsTab()}
         onopensettings={() => (showSettings = true)}
         onopenhistory={() => (showHistory = true)}
@@ -166,6 +222,17 @@
 
 {#if saveSql != null}
     <SaveQueryModal onsave={doSave} oncancel={() => (saveSql = null)} />
+{/if}
+
+{#if dropTarget}
+    <ConfirmModal
+        message={`¿Eliminar la tabla "${dropTarget.table}"?`}
+        detail={dropTarget.detail}
+        confirmLabel="Eliminar"
+        danger
+        onconfirm={doDrop}
+        oncancel={() => (dropTarget = null)}
+    />
 {/if}
 
 {#if showHelp}
